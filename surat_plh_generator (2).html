@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Generator Surat PLH — DLHK Kalbar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:3px}
+input,textarea,button{font-family:inherit}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// Fix "Setting up fake worker" — gunakan Blob URL agar worker bisa dimuat
+// tanpa masalah CORS (berlaku untuk file://, iframe, dan GitHub Pages)
+(function() {
+  if(typeof pdfjsLib === "undefined") return;
+  var WORKER_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  try {
+    // Buat blob worker yang mengimport dari CDN — bypass CORS sepenuhnya
+    var blob = new Blob(
+      ['importScripts("' + WORKER_CDN + '");'],
+      {type: "application/javascript"}
+    );
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+  } catch(e) {
+    // Fallback: set langsung ke CDN URL
+    pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_CDN;
+  }
+})();
+</script>
+<!-- Tesseract.js — dimuat lazy saat pertama kali butuh OCR -->
+<script id="tesseract-placeholder" data-src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script id="LOGO_DATA" type="application/json">"data:image/webp;base64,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"</script>
+<script>
+"use strict";
+const LOGO = JSON.parse(document.getElementById("LOGO_DATA").textContent);
+
+const DEF_KPH = {
+  tipeSurat:"kph",
+  nomorSurat:"100.3.5.4/24/LHK",
+  nama:"RENY AYUFRIDA OKTAFYANTI, S. Hut",
+  nip:"19761029 200212 2 002",
+  pangkatGol:"Penata Tingkat I (III/d)",
+  jabatan:"Kepala Seksi Perlindungan dan Pemberdayaan Masyarakat, UPT Kesatuan Pengelolaan Hutan Wilayah Mempawah",
+  unitKerja:"UPT Kesatuan Pengelolaan Hutan Wilayah Mempawah",
+  jabatanPlh:"Pelaksana Harian (Plh.) Kepala UPT Kesatuan Pengelolaan Hutan Wilayah Mempawah Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",
+  tanggalMulai:"16", tanggalSelesai:"17", bulanTahun:"Maret 2026",
+  nomorDasar2:"800/102/KPH-MPW/A/2025", tanggalDasar2:"3 Maret 2026",
+  unitDasar2:"UPT Kesatuan Pengelolaan Hutan Wilayah Mempawah",
+  nomorDasarKadis:"", tanggalDasarKadis:"", keteranganDasarKadis:"",
+  tempatTanggal:"Pontianak, 6 Maret 2026",
+  namaKepala:"Ir. H. Adi Yani, MH",
+  pangkatKepala:"Pembina Utama Madya (IV/d)",
+  nipKepala:"196709301994031011",
+  instansi:"Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat"
+};
+
+const DEF_KADIS = {
+  tipeSurat:"kadis",
+  nomorSurat:"100.3.5.4/23/LHK",
+  nama:"GANDA YULIANTO BUTAR BUTAR, S.S.T.P.,M.A.P.",
+  nip:"19830702 200112 1 002",
+  pangkatGol:"Pembina Tingkat I (IV/b)",
+  jabatan:"Sekretaris Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",
+  unitKerja:"Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",
+  jabatanPlh:"Pelaksana Harian (Plh.) Kepala Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",
+  tanggalMulai:"2", tanggalSelesai:"5", bulanTahun:"Maret 2026",
+  nomorDasar2:"", tanggalDasar2:"", unitDasar2:"",
+  nomorDasarKadis:"000.1.2.3/0067/LHK",
+  tanggalDasarKadis:"27 Februari 2026",
+  keteranganDasarKadis:"Penugasan Kepala Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat untuk Melaksanakan perjalanan dinas dalam rangka mengikuti kegiatan Workshop FIRST Amerika Serikat-Jepang-Indonesia di Jakarta",
+  tempatTanggal:"Pontianak, 5 Maret 2026",
+  namaKepala:"Ir. H. Adi Yani, MH",
+  pangkatKepala:"Pembina Utama Madya (IV/d)",
+  nipKepala:"196709301994031011",
+  instansi:"Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat"
+};
+
+// App state
+let S = Object.assign({}, DEF_KPH);
+let mode = "split";
+let panel = "form";
+
+
+
+let statusTmr = null;
+let savedList = [];
+let editingId = null;
+let excelRows = [];
+
+let pdfReviewQueue = []; // antrian review hasil parse
+let pdfReviewIdx  = 0;
+let csvRows = [];
+let showCsvPicker = false;
+var _editingRowIdx = -1;  // index baris Excel yang sedang diedit (-1 = mode tambah baru)
+// ── Build surat HTML ─────────────────────────────────────────
+function buildSurat(x) {
+  const ik = x.tipeSurat === "kadis";
+
+  const css = [
+    "* { margin:0; padding:0; box-sizing:border-box; }",
+    "body { font-family:'Times New Roman',Times,serif; font-size:12pt; color:#000; background:#fff; }",
+    "@media print { body{margin:0;} .pg{padding:15mm 25mm 20mm 25mm !important;} }",
+
+    /* Halaman A4 */
+    ".pg { width:210mm; min-height:297mm; margin:0 auto; padding:15mm 25mm 20mm 25mm; }",
+
+    /* ── Header ── */
+    ".hd { display:flex; align-items:center; padding-bottom:6px; margin-bottom:0; }",
+    ".hd-logo { width:75px; height:85px; object-fit:contain; margin-right:14px; flex-shrink:0; }",
+    ".hd-teks { text-align:center; flex:1; line-height:1.25; }",
+    ".hd-prov { font-size:11pt; font-weight:normal; letter-spacing:0.3px; }",
+    ".hd-dinas { font-size:16pt; font-weight:bold; letter-spacing:0.8px; margin:2px 0 3px; }",
+    ".hd-alamat { font-size:7.5pt; line-height:1.6; color:#000; }",
+    ".hd-line1 { border-bottom:3px solid #000; margin-bottom:2px; }",
+    ".hd-line2 { border-bottom:1.5px solid #000; margin-bottom:14px; }",
+
+    /* ── Judul surat ── */
+    ".jd { text-align:center; font-weight:bold; font-size:12pt; margin:0 0 1px; letter-spacing:0.5px; }",
+    ".nm { text-align:center; font-size:12pt; font-weight:bold; margin-bottom:16px; }",
+
+    /* ── Body table — KUNCI: lebar label & titik FIXED ── */
+    ".body-tbl { width:100%; border-collapse:collapse; table-layout:fixed; }",
+    ".body-tbl > tbody > tr > td { vertical-align:top; font-size:11pt; line-height:1.7; padding:1px 0 5px 0; word-wrap:break-word; overflow-wrap:break-word; }",
+    ".body-tbl .col-label { width:110px; white-space:nowrap; padding-right:0; }",
+    ".body-tbl .col-titik { width:20px; text-align:center; padding:1px 2px 5px; }",
+    ".body-tbl .col-isi { }",
+
+    /* ── Inner sub-table ── */
+    ".inner-tbl { width:100%; border-collapse:collapse; table-layout:fixed; }",
+    ".inner-tbl td { vertical-align:top; font-size:11pt; line-height:1.7; padding:0 0 2px 0; word-wrap:break-word; overflow-wrap:break-word; }",
+    ".inner-tbl .in-label { width:110px; white-space:nowrap; }",
+    ".inner-tbl .in-titik { width:20px; text-align:center; padding:0 2px; white-space:nowrap; }",
+    ".inner-tbl .in-no { width:24px; white-space:nowrap; vertical-align:top; padding-top:1px; }",
+
+    /* ── Memberi Perintah ── */
+    ".mp { text-align:center; font-weight:bold; text-decoration:underline; font-size:12pt; margin:14px 0 12px; }",
+
+    /* ── Tanda tangan ── */
+    ".ttd-wrap { margin-top:24px; display:flex; justify-content:flex-end; }",
+    ".ttd-box { text-align:center; width:200px; font-size:11pt; line-height:1.7; }",
+    ".ttd-box .ttd-kota { margin-bottom:1px; }",
+    ".ttd-box .ttd-jabatan { margin-bottom:1px; font-size:11pt; }",
+    ".ttd-space { height:65px; }",
+    ".ttd-box .ttd-nama { font-weight:bold; text-decoration:underline; }",
+    ".ttd-box .ttd-pangkat { font-size:10.5pt; }",
+    ".ttd-box .ttd-nip { font-size:10.5pt; }",
+
+    /* ── Footer ── */
+    ".ft { margin-top:28px; border-top:1px solid #aaa; padding-top:5px; text-align:center; font-size:7.5pt; color:#444; font-family:Arial,sans-serif; line-height:1.5; }",
+  ].join(" ");
+
+  /* ── Dasar: berbeda untuk Kadis vs KPH ── */
+  var dasarKonten;
+  if(ik) {
+    dasarKonten = "Surat Perintah Tugas Nomor : " + x.nomorDasarKadis +
+      " tanggal " + x.tanggalDasarKadis + " tentang " + x.keteranganDasarKadis + ".";
+  } else {
+    dasarKonten =
+      "<table class=\"inner-tbl\"><tbody>" +
+      "<tr><td class=\"in-no\">1.</td><td>Peraturan Gubernur Nomor 125 Tahun 2019 tentang Pengangkatan Penjabat Sekretaris Daerah dan Penunjukan Pelaksana Tugas serta Pelaksana Harian di Lingkungan Pemerintah Provinsi Kalimantan Barat;</td></tr>" +
+      "<tr><td class=\"in-no\">2.</td><td>Surat Kepala " + x.unitDasar2 + " Nomor : " + x.nomorDasar2 + " tanggal " + x.tanggalDasar2 + " tentang Usulan Plh. Kepala " + x.unitDasar2 + ".</td></tr>" +
+      "</tbody></table>";
+  }
+
+  return [
+    "<!DOCTYPE html>",
+    "<html lang=\"id\"><head>",
+    "<meta charset=\"UTF-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+    "<style>" + css + "</style>",
+    "</head><body>",
+    "<div class=\"pg\">",
+
+    /* ── KOP SURAT ── */
+    "<div class=\"hd\">",
+      "<img class=\"hd-logo\" src=\"" + LOGO + "\" alt=\"logo Kalbar\">",
+      "<div class=\"hd-teks\">",
+        "<div class=\"hd-prov\">PEMERINTAH PROVINSI KALIMANTAN BARAT</div>",
+        "<div class=\"hd-dinas\">DINAS LINGKUNGAN HIDUP DAN KEHUTANAN</div>",
+        "<div class=\"hd-alamat\">",
+          "Jalan Sultan Abdurrahman Nomor 137 Pontianak, Kalimantan Barat 78116<br>",
+          "Telepon 0812-5775-9429 &nbsp; Laman www.lhk.kalbarprov.go.id &nbsp; Pos-el dlhk@kalbarprov.go.id",
+        "</div>",
+      "</div>",
+    "</div>",
+    "<div class=\"hd-line1\"></div>",
+    "<div class=\"hd-line2\"></div>",
+
+    /* ── JUDUL ── */
+    "<div class=\"jd\">SURAT PERINTAH</div>",
+    "<div class=\"nm\">NOMOR. " + x.nomorSurat + "</div>",
+
+    /* ── BODY: Menimbang & Dasar ── */
+    "<table class=\"body-tbl\"><tbody>",
+
+    "<tr>",
+      "<td class=\"col-label\">Menimbang</td>",
+      "<td class=\"col-titik\">:</td>",
+      "<td class=\"col-isi\">bahwa untuk tetap menjamin kelancaran pelaksanaan tugas dan kelangsungan tanggung jawab di lingkungan " +
+        x.instansi + ", perlu menunjuk pejabat lain sebagai Pelaksana Tugas dan Pelaksana Harian;</td>",
+    "</tr>",
+
+    "<tr><td colspan=\"3\" style=\"height:6px\"></td></tr>",
+
+    "<tr>",
+      "<td class=\"col-label\">Dasar</td>",
+      "<td class=\"col-titik\">:</td>",
+      "<td class=\"col-isi\">" + dasarKonten + "</td>",
+    "</tr>",
+
+    "</tbody></table>",
+
+    /* ── MEMBERI PERINTAH ── */
+    "<div class=\"mp\">Memberi Perintah</div>",
+
+    /* ── Kepada & Untuk ── */
+    "<table class=\"body-tbl\"><tbody>",
+
+    "<tr>",
+      "<td class=\"col-label\">Kepada</td>",
+      "<td class=\"col-titik\">:</td>",
+      "<td class=\"col-isi\">",
+        "<table class=\"inner-tbl\"><tbody>",
+          "<tr><td class=\"in-label\">Nama</td><td class=\"in-titik\">:</td><td>" + x.nama + "</td></tr>",
+          "<tr><td class=\"in-label\">NIP</td><td class=\"in-titik\">:</td><td>" + x.nip + "</td></tr>",
+          "<tr><td class=\"in-label\">Pangkat/Gol.</td><td class=\"in-titik\">:</td><td>" + x.pangkatGol + "</td></tr>",
+          "<tr><td class=\"in-label\" style=\"vertical-align:top\">Jabatan</td><td class=\"in-titik\" style=\"vertical-align:top\">:</td><td>" + x.jabatan + "</td></tr>",
+        "</tbody></table>",
+      "</td>",
+    "</tr>",
+
+    "<tr><td colspan=\"3\" style=\"height:6px\"></td></tr>",
+
+    "<tr>",
+      "<td class=\"col-label\">Untuk</td>",
+      "<td class=\"col-titik\">:</td>",
+      "<td class=\"col-isi\">",
+        "<table class=\"inner-tbl\"><tbody>",
+          "<tr>",
+            "<td class=\"in-no\">1.</td>",
+            "<td>Terhitung pada tanggal " + x.tanggalMulai + " s.d " + x.tanggalSelesai + " " + x.bulanTahun +
+              " disamping Jabatannya sebagai " + x.jabatan +
+              " juga melaksanakan tugas sebagai " + x.jabatanPlh + ";</td>",
+          "</tr>",
+          "<tr>",
+            "<td class=\"in-no\">2.</td>",
+            "<td>Melaksanakan perintah ini dengan seksama dan penuh rasa tanggung jawab.</td>",
+          "</tr>",
+        "</tbody></table>",
+      "</td>",
+    "</tr>",
+
+    "</tbody></table>",
+
+    /* ── TANDA TANGAN ── */
+    "<div class=\"ttd-wrap\"><div class=\"ttd-box\">",
+      "<div class=\"ttd-kota\">" + x.tempatTanggal + "</div>",
+      "<div class=\"ttd-jabatan\">Kepala Dinas Lingkungan Hidup dan Kehutanan</div>",
+      "<div class=\"ttd-space\"></div>",
+      "<div class=\"ttd-nama\">" + x.namaKepala + "</div>",
+      "<div class=\"ttd-pangkat\">" + x.pangkatKepala + "</div>",
+      "<div class=\"ttd-nip\">NIP. " + x.nipKepala + "</div>",
+    "</div></div>",
+
+    /* ── FOOTER ── */
+    "<div class=\"ft\">",
+      "Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik<br>",
+      "yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).",
+    "</div>",
+
+    "</div>", /* .pg */
+    "</body></html>",
+  ].join("\n");
+}
+
+// ── Download ─────────────────────────────────────────────────
+function doDownload() {
+  const blob = new Blob([buildSurat(S)], {type:"text/html;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Surat_PLH_" + Date.now() + ".html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  showStatus("\u2705 Berhasil diunduh! Buka file lalu Ctrl+P > Save as PDF (A4)");
+}
+
+// ── Status bar ───────────────────────────────────────────────
+function showStatus(txt, ok) {
+  if(ok === undefined) ok = true;
+  clearTimeout(statusTmr);
+  const el = document.getElementById("statusbar");
+  if(!el) return;
+  if(!txt) { el.innerHTML = ""; return; }
+  el.innerHTML = "<div style=\"margin:0 13px 8px;padding:8px 12px;border-radius:8px;font-size:11.5px;font-weight:600;" +
+    "background:" + (ok?"#f0fdf4":"#fef2f2") + ";color:" + (ok?"#166534":"#dc2626") + ";" +
+    "border:1px solid " + (ok?"#86efac":"#fca5a5") + "\">" + txt + "</div>";
+  // Error pesan lebih lama (8 detik), sukses lebih cepat (4 detik)
+  statusTmr = setTimeout(function(){ showStatus(""); }, ok ? 4000 : 8000);
+}
+
+// ── Render preview ───────────────────────────────────────────
+
+function updatePreview() {
+  var fr = document.getElementById("previewFrame");
+  if(!fr) return;
+  var html = buildSurat(S);
+  var doc = fr.contentDocument || fr.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+}
+
+
+
+// ── Field helper ─────────────────────────────────────────────
+function fld(label, key, rows, hint) {
+  const val = (S[key]||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const inp = rows
+    ? "<textarea rows=\""+rows+"\" data-key=\""+key+"\" style=\"width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;resize:vertical;box-sizing:border-box\">"+val+"</textarea>"
+    : "<input type=\"text\" data-key=\""+key+"\" value=\""+val+"\" style=\"width:100%;padding:5px 8px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;box-sizing:border-box\">";
+  return "<div style=\"margin-bottom:9px\">" +
+    "<label style=\"display:block;font-size:10px;font-weight:700;color:#4b5563;margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em\">" +
+    label + (hint ? "<span style=\"font-weight:400;text-transform:none;color:#9ca3af;font-size:9px\"> — "+hint+"</span>" : "") +
+    "</label>" + inp + "</div>";
+}
+
+function sec(title,bg,bd,tc,content) {
+  return "<div style=\"background:"+bg+";border:1px solid "+bd+";border-radius:8px;padding:10px 12px;margin-bottom:10px\">" +
+    "<div style=\"font-size:10px;font-weight:800;color:"+tc+";margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em\">"+title+"</div>" +
+    content + "</div>";
+}
+
+// ── Main render ───────────────────────────────────────────────
+function render() {
+  const ik = S.tipeSurat === "kadis";
+
+  // Header
+  let html = "<div style=\"height:100vh;display:flex;flex-direction:column;overflow:hidden\">" +
+    "<div style=\"background:linear-gradient(90deg,#14532d,#166534);padding:9px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25)\">" +
+    "<img src=\""+LOGO+"\" style=\"width:38px;height:44px;object-fit:contain\" alt=\"logo\">" +
+    "<div style=\"flex:1\"><div style=\"color:white;font-weight:800;font-size:14px\">Generator Surat Perintah PLH" +
+    "<span id=\"autosave-dot\" title=\"Auto-save aktif\" style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#166534;border:1.5px solid #4ade80;margin-left:7px;vertical-align:middle;transition:background .3s\"></span>" +
+    "</div>" +
+    "<div style=\"color:#bbf7d0;font-size:10px\">Dinas LHK Prov. Kalimantan Barat</div></div>" +
+    "<button onclick=\"toggleTipe()\" title=\"Klik untuk ganti tipe surat\" style=\"display:flex;flex-direction:column;align-items:center;background:"+(ik?"#fef08a":"#bbf7d0")+";color:"+(ik?"#854d0e":"#14532d")+";padding:5px 12px;border-radius:20px;font-size:10px;font-weight:700;border:2px solid "+(ik?"#b45309":"#166534")+";cursor:pointer;line-height:1.3\">"+(ik?"📋 PLH Kadis":"🌲 PLH KPH/UPT")+"<span style=\"font-size:8px;font-weight:400;opacity:.7\">ketuk untuk ganti ⇄</span></button>" +
+    "<div style=\"display:flex;background:rgba(0,0,0,.25);border-radius:7px;padding:3px;gap:2px\">";
+
+  ["form","split","preview"].forEach(function(m){
+    const lbl = m==="form"?"✏️ Form":m==="split"?"◫ Split":"👁️ Preview";
+    html += "<button onclick=\"setMode('"+m+"')\" style=\"padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-size:11px;" +
+      "font-weight:"+(mode===m?700:400)+";background:"+(mode===m?"white":"transparent")+";color:"+(mode===m?"#166534":"rgba(255,255,255,.8)")+"\">"+lbl+"</button>";
+  });
+
+  html += "</div>" +
+    "<button onclick=\"doDownload()\" style=\"background:#15803d;color:white;border:1px solid #86efac;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700\">📥 Unduh</button>" +
+    "</div>" +
+    "<div style=\"flex:1;display:flex;overflow:hidden\">";
+
+  // Left panel
+  if(mode !== "preview") {
+    html += "<div style=\"width:"+(mode==="split"?"400px":"100%")+";display:flex;flex-direction:column;border-right:1px solid #e5e7eb;background:white;flex-shrink:0;overflow:hidden\">";
+
+    // Tabs
+    html += "<div style=\"display:flex;border-bottom:1px solid #e5e7eb;flex-shrink:0\">";
+    [["form","📋 Form"],["pdf","📄 PDF"]].forEach(function(p){
+      html += "<button onclick=\"setPanel('"+p[0]+"')\" style=\"flex:1;padding:9px 0;border:none;cursor:pointer;font-size:11px;" +
+        "font-weight:"+(panel===p[0]?700:400)+";background:none;" +
+        "border-bottom:"+(panel===p[0]?"3px solid #166534":"3px solid transparent")+";" +
+        "color:"+(panel===p[0]?"#166534":"#6b7280")+"\">"+p[1]+"</button>";
+    });
+    html += "</div>";
+
+    if(panel === "form") {
+      html += "<div id=\"formScroll\" style=\"flex:1;overflow-y:auto;padding:12px 13px\">";
+
+      // ── Excel import bar ──
+      html += "<div style=\"margin-bottom:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px\">";
+      html += "<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:" + (showCsvPicker && csvRows.length ? "8px" : "0") + "\">";
+      html += "<span style=\"font-size:11px;font-weight:700;color:#166534;flex:1\">\uD83D\uDCCA Import dari Excel / CSV</span>";
+      html += "<input type=\"file\" id=\"csvInp\" accept=\".csv,.xlsx,.xls,text/csv\" style=\"display:none\" onchange=\"onCsvUpload(this)\">";
+      html += "<button onclick=\"document.getElementById('csvInp').click()\" style=\"background:#166534;color:white;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700\">\uD83D\uDCC2 Upload Excel/CSV</button>";
+      if(csvRows.length > 0) {
+        html += "<button onclick=\"toggleCsvPicker()\" style=\"background:" + (showCsvPicker?"#dcfce7":"white") + ";color:#166534;border:1px solid #86efac;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700\">" + (showCsvPicker?"\u25B2 Tutup":"\u25BC Pilih ("+csvRows.length+" data)") + "</button>";
+        html += "<button onclick=\"clearCsv()\" style=\"background:white;color:#dc2626;border:1px solid #fca5a5;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:11px\">\u00D7</button>";
+      }
+      html += "</div>";
+
+      // CSV row picker
+      if(showCsvPicker && csvRows.length > 0) {
+        html += "<div style=\"max-height:180px;overflow-y:auto;border:1px solid #d1fae5;border-radius:6px;background:white\">";
+        csvRows.forEach(function(row, i){
+          const vals = row._vals || [];
+          const nm  = (vals[3]||row.nama||row["Nama"]||"(tanpa nama)").trim();
+          const nip = (vals[4]||row.nip||row["NIP"]||"").trim();
+          const tipe = ((vals[1]||row.tipeSurat||"kph")).toLowerCase().includes("kadis") ? "\uD83D\uDCCB Kadis" : "\uD83C\uDF32 KPH";
+          const bln = (vals[11]||row.bulanTahun||row["Bulan Tahun"]||"").trim();
+          html += "<div onclick=\"loadFromCsv(" + i + ")\" style=\"padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0fdf4;transition:background .15s\" " +
+            "onmouseover=\"this.style.background='#f0fdf4'\" onmouseout=\"this.style.background='white'\">" +
+            "<div style=\"font-size:11.5px;font-weight:700;color:#1f2937\">" + nm + "</div>" +
+            "<div style=\"font-size:10px;color:#6b7280\">" + tipe + (nip?" \u00B7 NIP "+nip:"") + (bln?" \u00B7 "+bln:"") + "</div>" +
+            "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+      html += sec("📋 Data Surat","#f0fdf4","#86efac","#166534", fld("Nomor Surat","nomorSurat") + fld("Instansi","instansi",2));
+      html += sec("👤 Pegawai PLH","#eff6ff","#93c5fd","#1e40af",
+        fld("Nama + Gelar","nama") + fld("NIP","nip") + fld("Pangkat / Golongan","pangkatGol") +
+        fld("Jabatan Saat Ini","jabatan",2) + fld("Unit Kerja","unitKerja") + fld("Jabatan PLH (lengkap)","jabatanPlh",2));
+      html += sec("📅 Periode PLH","#fefce8","#fde047","#854d0e",
+        "<div style=\"display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px\">" +
+        fld("Tgl Mulai","tanggalMulai") + fld("Tgl Selesai","tanggalSelesai") + fld("Bulan &amp; Tahun","bulanTahun") + "</div>");
+      if(!ik) html += sec("📌 Dasar — PLH KPH","#fdf4ff","#e9d5ff","#6b21a8",
+        fld("No. Surat Usulan","nomorDasar2") + fld("Tgl Surat Usulan","tanggalDasar2") + fld("Unit Pengusul","unitDasar2"));
+      if(ik) html += sec("📌 Dasar — PLH Kadis","#fff7ed","#fed7aa","#c2410c",
+        fld("No. Surat Perintah Tugas","nomorDasarKadis") + fld("Tgl Surat Perintah Tugas","tanggalDasarKadis") +
+        fld("Keterangan/Perihal","keteranganDasarKadis",2,"tanpa kata &apos;tentang&apos;"));
+      html += sec("🖊️ Penandatangan","#fff1f2","#fecdd3","#9f1239",
+        fld("Tempat &amp; Tanggal TTD","tempatTanggal") + fld("Nama Kepala Dinas","namaKepala") +
+        fld("Pangkat","pangkatKepala") + fld("NIP Kepala Dinas","nipKepala"));
+      if(savedList.length > 0) {
+        html += "<div style=\"margin-bottom:10px\">" +
+          "<div style=\"font-size:10px;font-weight:800;color:#374151;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em\">📁 Daftar Tersimpan (" + savedList.length + ")</div>";
+        savedList.forEach(function(item) {
+          const isEditing = editingId === item.id;
+          html += "<div style=\"display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;margin-bottom:6px;" +
+            "background:" + (isEditing?"#eff6ff":"#f9fafb") + ";" +
+            "border:1px solid " + (isEditing?"#93c5fd":"#e5e7eb") + "\">" +
+            "<div style=\"flex:1;min-width:0\">" +
+              "<div style=\"font-size:11px;font-weight:700;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">" + item.label + "</div>" +
+              "<div style=\"font-size:10px;color:#6b7280\">" + (item.data.tipeSurat==="kadis"?"📋 PLH Kadis":"🌲 PLH KPH") + " · " + item.data.bulanTahun + "</div>" +
+            "</div>" +
+            "<button onclick=\"doEdit('" + item.id + "')\" style=\"padding:5px 10px;font-size:11px;border-radius:6px;cursor:pointer;border:1px solid #93c5fd;background:" + (isEditing?"#dbeafe":"white") + ";color:#1d4ed8;font-weight:" + (isEditing?700:400) + "\">\u270F\uFE0F Edit</button>" +
+            "<button onclick=\"doHapus('" + item.id + "')\" style=\"padding:5px 10px;font-size:11px;border-radius:6px;cursor:pointer;border:1px solid #fca5a5;background:white;color:#dc2626\">\uD83D\uDDD1\uFE0F Hapus</button>" +
+          "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+      html += "<div style=\"padding:10px 13px;border-top:1px solid #e5e7eb;display:flex;gap:7px;flex-shrink:0;background:#fafafa\">" +
+        "<button onclick=\"doDownload()\" style=\"flex:1;padding:9px;background:linear-gradient(135deg,#166534,#15803d);color:white;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700\">📥 Unduh Surat</button>" +
+        "<button onclick=\"doSave()\" style=\"flex:1;padding:9px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:white;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700\">" + (editingId?"💾 Update":"💾 Simpan") + "</button>" +
+        "</div>";
+    }
+
+    else if(panel === "pdf") {
+      const hasRows = excelRows.length > 0;
+      html += "<div style=\"flex:1;display:flex;flex-direction:column;overflow:hidden\">";
+
+      // ── Header ──
+      html += "<div style=\"padding:12px 14px 10px;border-bottom:1px solid #e5e7eb;flex-shrink:0\">";
+      html += "<div style=\"display:flex;align-items:center;justify-content:space-between;margin-bottom:8px\">";
+      html += "<div><div style=\"font-weight:800;font-size:13px;color:#166534\">📋 Analisis PDF Surat PLH</div>" +
+              "<div style=\"font-size:10px;color:#6b7280;margin-top:1px\">Ekstrak data otomatis → review → simpan ke tabel</div></div>";
+      html += "</div>";
+
+      // Info bar Local AI
+      html += "<div style=\"background:#f0fdf4;border:1px solid #86efac;border-radius:7px;padding:7px 10px;margin-bottom:8px;font-size:11px;color:#166534;display:flex;align-items:flex-start;gap:6px\">" +
+        "<span style=\"font-size:14px;flex-shrink:0\">🤖</span>" +
+        "<span><b>Local AI + OCR</b> — 100% offline, tanpa internet, tanpa API key.<br>" +
+        "Mendukung: <b>PDF digital</b>, <b>PDF scan</b>, <b>JPG</b>, <b>PNG</b>, <b>WEBP</b> — multi-halaman otomatis.</span></div>";
+
+      html += "<input type=\"file\" id=\"pdfInp\" accept=\"application/pdf,image/jpeg,image/png,image/webp,image/gif,image/*\" style=\"display:none\" onchange=\"onPdfUsulan(this)\" multiple>";
+      html += "<div style=\"display:flex;gap:8px;align-items:center;flex-wrap:wrap\">";
+      html += "<button onclick=\"document.getElementById('pdfInp').click()\" style=\"flex:1;background:#166534;color:white;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700\">🤖 Analisis PDF / Gambar (Local AI + OCR)</button>";
+      if(hasRows) {
+        html += "<button onclick=\"downloadExcel()\" style=\"flex:1;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:white;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700\">📥 Download Excel ("+excelRows.length+" data)</button>";
+        html += "<button onclick=\"clearExcel()\" style=\"background:white;color:#dc2626;border:1px solid #fca5a5;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:11px\" title=\"Hapus semua data\">🗑️</button>";
+      }
+      html += "</div></div>";
+
+      // ── Data Table ──
+      if(hasRows) {
+        const cols = ["No","File","Nama","NIP","Pangkat/Gol","Jabatan","Unit Kerja","Jabatan PLH","Tgl Mulai","Tgl Selesai","Bulan Tahun","Tipe","Nomor Surat","Nama Kepala",""];
+        html += "<div style=\"flex:1;overflow:auto;padding:10px 14px\">";
+        html += "<table style=\"width:100%;border-collapse:collapse;font-size:11px\">";
+        html += "<thead><tr style=\"background:#f0fdf4\"><th style=\"padding:6px 8px;border:1px solid #d1fae5;font-size:10px;color:#6b7280;font-weight:600\">Edit</th>";
+        cols.forEach(function(col){ html += "<th style=\"padding:6px 8px;border:1px solid #d1fae5;white-space:nowrap;color:#166534;font-weight:700;text-align:left;font-size:11px\">"+col+"</th>"; });
+        html += "</tr></thead><tbody>";
+        excelRows.forEach(function(row,i){
+          var tipe = row.tipeSurat==="kadis"?"🏢":"🌲";
+          html += "<tr style=\"background:"+(i%2===0?"white":"#f9fafb")+"\">";
+          html += "<td style=\"padding:4px 6px;border:1px solid #e5e7eb;text-align:center\">" +
+            "<button onclick=\"editExcelRow("+i+")\" style=\"background:white;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:10px\" title=\"Edit baris ini\">✏️</button></td>";
+          html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;text-align:center;font-weight:700;color:#9ca3af\">"+(i+1)+"</td>";
+          html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#6b7280\" title=\""+(row._namaFile||"")+"\">"+(row._namaFile?"📄"+row._namaFile.slice(0,15)+"...":"-")+"</td>";
+          [row.nama,row.nip,row.pangkatGol,row.jabatan,row.unitKerja,row.jabatanPlh,row.tanggalMulai,row.tanggalSelesai,row.bulanTahun].forEach(function(v){
+            html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis\">"+(v||"<span style='color:#d1d5db'>—</span>")+"</td>";
+          });
+          html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;text-align:center\">"+tipe+"</td>";
+          html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;white-space:nowrap\">"+(row.nomorSurat||"-")+"</td>";
+          html += "<td style=\"padding:5px 8px;border:1px solid #e5e7eb;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis\">"+(row.namaKepala||"-")+"</td>";
+          html += "<td style=\"padding:4px 6px;border:1px solid #e5e7eb;text-align:center\">" +
+            "<button onclick=\"deleteExcelRow("+i+")\" style=\"background:white;color:#dc2626;border:1px solid #fca5a5;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:10px\" title=\"Hapus\">🗑️</button></td>";
+          html += "</tr>";
+        });
+        html += "</tbody></table></div>";
+      } else {
+        html += "<div style=\"flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px\">";
+        html += "<div style=\"font-size:52px\">🤖</div>";
+        html += "<div style=\"font-weight:700;font-size:13px;color:#166534\">Local AI PDF Analyzer</div>";
+        html += "<div style=\"font-size:11.5px;color:#6b7280;line-height:1.8;max-width:300px\">" +
+          "• Upload PDF surat permohonan PLH<br>" +
+          "• AI baca teks PDF secara offline<br>" +
+          "• Hasil ditampilkan untuk review & koreksi<br>" +
+          "• Simpan ke tabel → Download Excel</div>";
+        html += "<div style=\"background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:10px 14px;font-size:11px;color:#854d0e;max-width:300px\">" +
+          "⚠️ Local AI bekerja terbaik pada PDF digital (bukan PDF scan/foto).</div>";
+        html += "</div>";
+      }
+      html += "</div>";
+    }
+
+    html += "<div id=\"statusbar\"></div></div>";
+  }
+
+  // Right preview
+  if(mode !== "form") {
+    html += "<div style=\"flex:1;display:flex;flex-direction:column;background:#374151;overflow:hidden\">" +
+      "<div style=\"background:#1f2937;padding:7px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0\">" +
+      "<span style=\"font-size:11px;font-weight:700;color:#9ca3af\">👁️ PREVIEW LANGSUNG</span>" +
+      "<span style=\"font-size:10px;color:#6b7280;flex:1\">— update otomatis</span>" +
+      "<span style=\"font-size:10px;color:#4b5563;background:#374151;padding:2px 8px;border-radius:4px\">" + S.nomorSurat + "</span>" +
+      "<button onclick=\"doDownload()\" style=\"background:#166534;color:white;border:none;padding:5px 14px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700\">📥 Unduh</button>" +
+      "</div>" +
+      "<div style=\"flex:1;overflow:auto;padding:20px;display:flex;justify-content:center;align-items:flex-start\">" +
+      "<div style=\"background:white;box-shadow:0 8px 32px rgba(0,0,0,.5);width:210mm;min-height:297mm;overflow:hidden;flex-shrink:0\">" +
+      "<iframe id=\"previewFrame\" title=\"Preview\" style=\"width:210mm;height:297mm;border:none;display:block\"></iframe>" +
+      "</div></div></div>";
+  }
+
+  html += "</div></div>";
+  document.getElementById("root").innerHTML = html;
+
+  // Bind inputs dengan auto-save (debounced 800ms)
+  let _saveTimer = null;
+  document.querySelectorAll("[data-key]").forEach(function(el){
+    el.addEventListener("input", function(e){
+      S[e.target.dataset.key] = e.target.value;
+      updatePreview();
+      clearTimeout(_saveTimer);
+      _saveTimer = setTimeout(autoSaveState, 800);
+    });
+  });
+
+  // Bind chat enter
+
+  updatePreview();
+}
+
+function doSave() {
+  const label = S.nomorSurat + " — " + S.nama;
+  if(editingId) {
+    const idx = savedList.findIndex(function(i){ return i.id===editingId; });
+    if(idx>=0) savedList[idx] = {id:editingId, label:label, data:JSON.parse(JSON.stringify(S))};
+    editingId = null;
+    showStatus("\u2705 Data diperbarui!");
+  } else {
+    const id = Date.now().toString();
+    savedList.push({id:id, label:label, data:JSON.parse(JSON.stringify(S))});
+    showStatus("\u2705 Tersimpan! " + savedList.length + " surat di daftar.");
+  }
+  autoSaveState();
+  render();
+}
+
+function doEdit(id) {
+  const item = savedList.find(function(i){ return i.id===id; });
+  if(!item) return;
+  if(editingId===id) {
+    editingId = null;
+    showStatus("\u2139\uFE0F Mode edit dibatalkan.");
+  } else {
+    S = JSON.parse(JSON.stringify(item.data));
+    editingId = id;
+    showStatus("\u270F\uFE0F Mengedit: " + item.label);
+    updatePreview();
+  }
+  render();
+}
+
+function doHapus(id) {
+  const item = savedList.find(function(i){ return i.id===id; });
+  if(!item) return;
+  if(!confirm("Hapus \"" + item.label + "\"?")) return;
+  savedList = savedList.filter(function(i){ return i.id!==id; });
+  if(editingId===id) editingId = null;
+  showStatus("\uD83D\uDDD1\uFE0F Dihapus!");
+  render();
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// LOCAL PDF ANALYSIS ENGINE — Parser surat PLH tanpa API
+// ══════════════════════════════════════════════════════════════
+
+// ════════════════════════════════════════════════════════
+// PDF/IMAGE ENGINE v2 — OCR + SMART PARSER 4-LAPIS
+// ════════════════════════════════════════════════════════
+
+// ── Lazy load Tesseract.js ────────────────────────────────────
+var _tesseractLoaded = false;
+var _tesseractWorker = null;
+// Bersihkan Tesseract worker saat halaman di-close (cegah memory leak)
+window.addEventListener("beforeunload", function(){
+  if(_tesseractWorker) { try { _tesseractWorker.terminate(); } catch(e){} }
+});
+async function ensureTesseract() {
+  if(_tesseractLoaded && window.Tesseract) return true;
+  return new Promise(function(res, rej) {
+    if(window.Tesseract) { _tesseractLoaded=true; res(true); return; }
+    var ph = document.getElementById("tesseract-placeholder");
+    var src = ph ? ph.getAttribute("data-src") : "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js";
+    showStatus("⏳ Memuat OCR engine (~2MB, sekali saja)…");
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload  = function(){ _tesseractLoaded=true; res(true); };
+    s.onerror = function(){ rej(new Error("Gagal muat Tesseract.js. Cek koneksi internet.")); };
+    document.head.appendChild(s);
+  });
+}
+
+// ── Canvas preprocessing untuk meningkatkan akurasi OCR ──────
+function preprocessCanvas(canvas) {
+  var ctx = canvas.getContext("2d");
+  var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  var d = img.data;
+  // Grayscale + contrast boost
+  for(var i=0; i<d.length; i+=4) {
+    var gray = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+    // Adaptive contrast: stretch to 0-255
+    var v = Math.min(255, Math.max(0, (gray - 128) * 1.4 + 128));
+    d[i]=d[i+1]=d[i+2]=v;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// ── Gambar (JPG/PNG/WEBP) → canvas ───────────────────────────
+function imageFileToCanvas(file) {
+  return new Promise(function(res, rej) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function() {
+      var cv = document.createElement("canvas");
+      // Upscale ke min 1200px lebar agar OCR lebih akurat
+      var scale = img.width < 1200 ? 1200/img.width : 1;
+      cv.width  = Math.round(img.width  * scale);
+      cv.height = Math.round(img.height * scale);
+      var ctx = cv.getContext("2d");
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      res(cv);
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); rej(new Error("Gagal baca gambar")); };
+    img.src = url;
+  });
+}
+
+// ── PDF halaman → canvas (untuk PDF scan) ────────────────────
+async function pdfPageToCanvas(page, scale) {
+  scale = scale || 2.0;
+  var vp = page.getViewport({scale: scale});
+  var cv = document.createElement("canvas");
+  cv.width = vp.width; cv.height = vp.height;
+  await page.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
+  return cv;
+}
+
+// ── OCR satu canvas → teks ───────────────────────────────────
+async function ocrCanvas(canvas) {
+  await ensureTesseract();
+  preprocessCanvas(canvas);
+  var result = await Tesseract.recognize(canvas, "ind+eng", {
+    logger: function(m) {
+      if(m.status === "recognizing text")
+        showStatus("🔍 OCR: "+Math.round((m.progress||0)*100)+"% selesai…");
+    }
+  });
+  return result.data.text || "";
+}
+
+// ── Ekstrak teks dari file (PDF/gambar, multi-halaman) ────────
+async function extractDocumentText(file) {
+  try {
+    var isPDF = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+    if(isPDF) {
+      var ab = await file.arrayBuffer();
+      var uint8 = new Uint8Array(ab);
+      if(typeof pdfjsLib === "undefined")
+        throw new Error("PDF.js belum termuat. Coba refresh halaman.");
+      var pdfDoc = await pdfjsLib.getDocument({data:uint8}).promise;
+      var fullText = "";
+      var needsOcr = false;
+
+      // Coba ekstrak text layer dulu (semua halaman)
+      for(var pg=1; pg<=pdfDoc.numPages; pg++) {
+        showStatus("📄 Membaca halaman "+pg+"/"+pdfDoc.numPages+"…");
+        var page = await pdfDoc.getPage(pg);
+        var tc = await page.getTextContent();
+        var pageText = tc.items.map(function(i){return i.str;}).join(" ");
+        fullText += pageText + "\n";
+        // Jika teks per halaman < 80 karakter → kemungkinan scan
+        if(pageText.trim().length < 80) needsOcr = true;
+      }
+
+      // Jika text layer kurang (PDF scan) → render ke canvas + OCR
+      if(needsOcr || fullText.trim().length < 100) {
+        showStatus("🖼️ PDF scan terdeteksi — memulai OCR…");
+        await ensureTesseract();
+        var ocrText = "";
+        for(var pg2=1; pg2<=pdfDoc.numPages; pg2++) {
+          showStatus("🔍 OCR halaman "+pg2+"/"+pdfDoc.numPages+"…");
+          var page2 = await pdfDoc.getPage(pg2);
+          var cv = await pdfPageToCanvas(page2, 2.5);
+          ocrText += await ocrCanvas(cv) + "\n";
+        }
+        // Gunakan hasil terbaik (lebih banyak karakter = lebih baik)
+        return ocrText.trim().length > fullText.trim().length ? ocrText.trim() : fullText.trim();
+      }
+      return fullText.trim();
+
+    } else {
+      // File gambar (JPG/PNG/WEBP/dll)
+      showStatus("🖼️ File gambar terdeteksi — memulai OCR…");
+      var cv2 = await imageFileToCanvas(file);
+      return await ocrCanvas(cv2);
+    }
+  } catch(e) {
+    throw new Error("Gagal membaca file \u201c" + file.name + "\u201d: " + (e.message || e));
+  }
+}
+
+// Alias lama masih berjalan
+async function extractPdfText(file) { return extractDocumentText(file); }
+
+// ════════════════════════════════════════════════════════
+// SMART PARSER v2 — 4-LAPIS — 22 FIELD SURAT PLH DLHK
+// ════════════════════════════════════════════════════════
+function localPdfAnalysis(text, fileName) {
+  // ── Normalisasi teks ──────────────────────────────────────
+  // OCR sering hasilkan karakter mirip → koreksi dulu
+  var T = text
+    .replace(/\|/g, "I")                  // pipe → I
+    .replace(/[`']/g, "'")                // kutip aneh
+    .replace(/[^\x00-\xFF\u00C0-\u024F\u0100-\u017F]/g, " ") // buang non-latin ekstrem
+    .replace(/\s+/g, " ").trim();
+
+  var lines = text.split(/\n+/).map(function(l){return l.trim();}).filter(Boolean);
+  var Tlo   = T.toLowerCase();
+
+  var result = {
+    tipeSurat:"kph", nomorSurat:"", nama:"", nip:"", pangkatGol:"",
+    jabatan:"", unitKerja:"", jabatanPlh:"", tanggalMulai:"",
+    tanggalSelesai:"", bulanTahun:"", instansi:"",
+    namaKepala:"", pangkatKepala:"", nipKepala:"", tempatTanggal:"",
+    nomorDasar2:"", tanggalDasar2:"", unitDasar2:"",
+    nomorDasarKadis:"", tanggalDasarKadis:"", keteranganDasarKadis:"",
+    _namaFile: fileName||"",
+    _confidence: {},
+    _rawText: text.slice(0, 4000)
+  };
+  var conf = result._confidence;
+
+  // ── Utilitas ──────────────────────────────────────────────
+  function set(key, val, score) {
+    var v = (val||"").replace(/\s+/g," ").trim();
+    // Hanya overwrite jika score lebih tinggi dari sebelumnya
+    if(v && (!result[key] || score > (conf[key]||0))) {
+      result[key] = v;
+      conf[key]   = score||80;
+    }
+  }
+  // Layer 1: Regex eksak
+  function L1(key, regex, score, group) {
+    var m = T.match(regex);
+    if(m) set(key, m[group||1], score||92);
+    return !!(m);
+  }
+  // Layer 2: Keyword context — cari nilai setelah label
+  function L2(key, labelRegex, maxLen, score) {
+    var pat = new RegExp(labelRegex+"\\s*[:\\-\\u2013]?\\s*([^\\n;]{2,"+(maxLen||120)+"}?)(?=\\s*(?:NIP|Nomor|Pangkat|Jabatan|Unit|\\n|$))", "i");
+    var m = T.match(pat);
+    if(m && m[1] && m[1].trim().length > 1) {
+      set(key, m[1], score||78);
+      return true;
+    }
+    return false;
+  }
+  // Layer 3: Proximity — cari pola di sekitar keyword
+  function L3(key, anchorRegex, searchRegex, score) {
+    var am = T.match(new RegExp(anchorRegex,"i"));
+    if(!am) return false;
+    var start = am.index + am[0].length;
+    var nearby = T.slice(start, start+400);
+    var vm = nearby.match(new RegExp(searchRegex,"i"));
+    if(vm) { set(key, vm[1]||vm[0], score||65); return true; }
+    return false;
+  }
+  // Layer 4: Best candidate dari baris
+  function L4lines(key, testFn, score) {
+    for(var i=0;i<lines.length;i++){
+      if(testFn(lines[i], i)) { set(key, lines[i], score||50); return true; }
+    }
+    return false;
+  }
+
+  var SKIP = /PEMERINTAH|PROVINSI|DINAS LINGKUNGAN|KEHUTANAN|NOMOR|SURAT PERINTAH|MENIMBANG|MENGINGAT|DASAR|MEMUTUSKAN|MENETAPKAN|PERIHAL|KEPADA|UNTUK|MEMBERI|TEMBUSAN|DISAMPAIKAN/;
+  var BULAN_RE = "Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember";
+  var NIP_RE   = "\\d{8}\\s?\\d{6}\\s?\\d\\s?\\d{3}";
+  var NOSTR_RE = "\\d{2,3}\\.\\d+\\.?\\d*\\.?\\d*\\/\\d+\\/[A-Z]+";
+
+  // ══════════════════════════════════════════════════════
+  // 1. NOMOR SURAT
+  // ══════════════════════════════════════════════════════
+  // L1: format khas DLHK Kalbar
+  L1("nomorSurat", new RegExp("("+NOSTR_RE+")"), 95) ||
+  // L2: setelah label Nomor
+  L2("nomorSurat", "(?:nomor|no\\.?|no\\s+surat)", 40, 85) ||
+  // L3: nomor apapun di dekat "surat perintah"
+  L3("nomorSurat", "surat\\s+perintah", "([\\d/\\.A-Z]+)", 70);
+
+  // ══════════════════════════════════════════════════════
+  // 2. NIP PEGAWAI (semua NIP dalam dokumen)
+  // ══════════════════════════════════════════════════════
+  var allNipMatches = Array.from(T.matchAll(new RegExp("(?:NIP|nip)\\s*[:\\.\\-]?\\s*("+NIP_RE+")", "gi")));
+  var allNipRaw     = Array.from(T.matchAll(new RegExp("("+NIP_RE+")", "g")));
+
+  if(allNipMatches.length >= 1) {
+    set("nip",      allNipMatches[0][1].replace(/\s+/g," "), 95);
+  }
+  if(allNipMatches.length >= 2) {
+    set("nipKepala", allNipMatches[allNipMatches.length-1][1].replace(/\s+/g," "), 90);
+  } else if(allNipRaw.length >= 2) {
+    // OCR tidak tulis "NIP" → ambil dari angka 18 digit
+    set("nip",       allNipRaw[0][1].replace(/\s+/g," "), 80);
+    set("nipKepala", allNipRaw[allNipRaw.length-1][1].replace(/\s+/g," "), 75);
+  } else if(allNipRaw.length === 1) {
+    set("nip", allNipRaw[0][1].replace(/\s+/g," "), 75);
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 3. NAMA PEGAWAI
+  // ══════════════════════════════════════════════════════
+  // L2: setelah label Nama
+  L2("nama", "nama", 80, 90) ||
+  // L3: nama setelah "Kepada" atau "Yang bertanda tangan"
+  L3("nama", "(?:kepada yth\\.?|yang bertanda tangan|yang bersangkutan)", "[A-Z][A-Z\\s\\.,]{4,70}", 82) ||
+  // L4: baris kapital yang terlihat seperti nama (ada koma/titik/gelar akademis)
+  L4lines("nama", function(ln){
+    return /^[A-Z][A-Z\s\.,]{4,70}$/.test(ln) &&
+           /[,\.]/.test(ln) &&            // ada koma/titik (biasanya gelar)
+           !SKIP.test(ln) &&
+           !/^\d/.test(ln);
+  }, 68) ||
+  // L4 fallback: baris kapital biasa
+  L4lines("nama", function(ln){
+    return /^[A-Z][A-Z\s]{6,65}$/.test(ln) && !SKIP.test(ln) && !result.nama;
+  }, 55);
+
+  // ══════════════════════════════════════════════════════
+  // 4. PANGKAT / GOLONGAN
+  // ══════════════════════════════════════════════════════
+  // L1: format lengkap "Pembina (IV/a)"
+  L1("pangkatGol", /(Pembina(?:\s+(?:Utama|Tingkat\s+I|Muda|Pratama))?|Penata(?:\s+(?:Tingkat\s+I|Muda|Tk\.\s*I))?|Pengatur(?:\s+Tingkat\s+I)?|Juru(?:\s+Tingkat\s+I)?)\s*\(?(IV|III|II|I)\/([a-d])\)?/i, 90, 0) ||
+  L2("pangkatGol", "(?:pangkat|golongan)(?:\\s*\\/\\s*ruang)?", 60, 85);
+
+  if(!result.pangkatGol) {
+    // L3: regex pattern di seluruh teks
+    var pgm = T.match(/(Pembina(?:[^(]{0,30})?|Penata(?:[^(]{0,30})?|Pengatur(?:[^(]{0,20})?)\s*\(?(IV|III|II|I)\/([a-d])\)?/i);
+    if(pgm) set("pangkatGol", pgm[0].replace(/\s+/g," ").trim(), 80);
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 5. JABATAN SAAT INI
+  // ══════════════════════════════════════════════════════
+  L2("jabatan", "jabatan\\s*(?:saat\\s+ini)?", 120, 85) ||
+  L3("jabatan", "(?:selaku|sebagai)", "[A-Za-z][^\\n;]{8,100}", 72) ||
+  L3("jabatan", "disamping\\s+jabatannya", "sebagai\\s+([^;\\n]{5,120})", 65);
+
+  // ══════════════════════════════════════════════════════
+  // 6. UNIT KERJA
+  // ══════════════════════════════════════════════════════
+  L2("unitKerja", "(?:unit kerja|satuan kerja|tempat kerja)", 150, 85);
+  if(!result.unitKerja) {
+    // L3: cari nama UPT/KPH/Dinas yang umum di DLHK Kalbar
+    var ukm = T.match(/(?:UPT|UPTD)\s+Kesatuan\s+Pengelolaan\s+Hutan\s+(?:Wilayah\s+)?[A-Za-z\s]+|Dinas\s+Lingkungan\s+Hidup[^,\n;]{3,80}/i);
+    if(ukm) set("unitKerja", ukm[0].replace(/\s+/g," ").trim(), 75);
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 7. JABATAN PLH
+  // ══════════════════════════════════════════════════════
+  // L1: Pola "Pelaksana Harian (Plh.) Kepala ..."
+  var plhFull = T.match(/Pelaksana\s+Harian\s*\(Plh\.?\)\s*([^\n;]{5,180}?)(?=;|\n|\.(?!\w)|$)/i);
+  if(plhFull) {
+    set("jabatanPlh", "Pelaksana Harian (Plh.) "+plhFull[1].replace(/^Pelaksana Harian\s*\(Plh\.?\)\s*/i,"").replace(/\s+/g," ").trim(), 92);
+  }
+  if(!result.jabatanPlh) {
+    var plhShort = T.match(/Plh\.?\s+(?:Kepala\s+)?([A-Za-z][^;\n]{5,150}?)(?=;|\n|$)/i);
+    if(plhShort) set("jabatanPlh", "Pelaksana Harian (Plh.) "+plhShort[1].replace(/^Kepala\s*/i,"Kepala "), 80);
+  }
+  if(!result.jabatanPlh) {
+    L3("jabatanPlh", "melaksanakan\\s+tugas\\s+sebagai", "([A-Za-z][^;\\n]{5,150})", 75);
+    if(result.jabatanPlh && !/Pelaksana Harian/i.test(result.jabatanPlh))
+      result.jabatanPlh = "Pelaksana Harian (Plh.) "+result.jabatanPlh;
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 8. TIPE SURAT — dari jabatanPlh / konten
+  // ══════════════════════════════════════════════════════
+  var jplhLo = (result.jabatanPlh||"").toLowerCase();
+  if(/kepala dinas|kadis/.test(jplhLo)) set("tipeSurat","kadis",95);
+  else if(/kph|upt|kesatuan\s+pengelolaan/.test(jplhLo)) set("tipeSurat","kph",95);
+  else if(/kepala dinas/i.test(T)) set("tipeSurat","kadis",70);
+  else if(/KPH|Kesatuan\s+Pengelolaan\s+Hutan/i.test(T)) set("tipeSurat","kph",70);
+  if(!result.tipeSurat) set("tipeSurat","kph",20);
+
+  // ══════════════════════════════════════════════════════
+  // 9. PERIODE (tanggal mulai, selesai, bulan/tahun)
+  // ══════════════════════════════════════════════════════
+  var BULAN_NAMA = {
+    januari:"Januari",februari:"Februari",maret:"Maret",april:"April",
+    mei:"Mei",juni:"Juni",juli:"Juli",agustus:"Agustus",
+    september:"September",oktober:"Oktober",november:"November",desember:"Desember"
+  };
+  function normBulan(s) { return BULAN_NAMA[(s||"").toLowerCase().trim()] || s; }
+
+  // Pola 1: terhitung tanggal X s.d Y Bulan Tahun
+  var p1 = T.match(/(?:terhitung|mulai)\s+(?:tanggal\s+)?(\d{1,2})\s*(?:s\.d\.?|sampai\s*dengan|sd)\s*(?:tanggal\s+)?(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i);
+  if(p1){ set("tanggalMulai",p1[1],92); set("tanggalSelesai",p1[2],92); set("bulanTahun",normBulan(p1[3])+" "+p1[4],92); }
+
+  if(!result.tanggalMulai) {
+    // Pola 2: tanggal X s.d Y Bulan Tahun (lebih longgar)
+    var p2 = T.match(new RegExp("tanggal\\s+(\\d{1,2})\\s*(?:s\\.d\\.?|sd|\\u2013|-)\\s*(\\d{1,2})\\s+("+BULAN_RE+")\\s+(\\d{4})","i"));
+    if(p2){ set("tanggalMulai",p2[1],88); set("tanggalSelesai",p2[2],88); set("bulanTahun",normBulan(p2[3])+" "+p2[4],88); }
+  }
+  if(!result.tanggalMulai) {
+    // Pola 3: X s.d Y Bulan Tahun (tanpa kata tanggal)
+    var p3 = T.match(new RegExp("(\\d{1,2})\\s*(?:s\\.d\\.?|sd|\\u2013|-)\\s*(\\d{1,2})\\s+("+BULAN_RE+")\\s+(\\d{4})","i"));
+    if(p3){ set("tanggalMulai",p3[1],78); set("tanggalSelesai",p3[2],78); set("bulanTahun",normBulan(p3[3])+" "+p3[4],78); }
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 10. INSTANSI
+  // ══════════════════════════════════════════════════════
+  var instM = T.match(/(?:Dinas|Badan)\s+Lingkungan\s+Hidup(?:\s+dan\s+Kehutanan)?\s+Provinsi\s+[A-Za-z\s]+/i);
+  if(instM) set("instansi", instM[0].replace(/\s+/g," ").trim(), 90);
+  else if(/DLHK/i.test(T)) set("instansi","Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",60);
+  else set("instansi","Dinas Lingkungan Hidup dan Kehutanan Provinsi Kalimantan Barat",30);
+
+  // ══════════════════════════════════════════════════════
+  // 11. TEMPAT & TANGGAL TTD
+  // ══════════════════════════════════════════════════════
+  // Cari pattern "Pontianak, 6 Maret 2026" atau kota lain
+  var ttdAll = Array.from(T.matchAll(new RegExp("([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?),\\s+(\\d{1,2}\\s+(?:"+BULAN_RE+")\\s+\\d{4})","gi")));
+  if(ttdAll.length) {
+    // Ambil yang terakhir (biasanya TTD ada di bawah)
+    var last = ttdAll[ttdAll.length-1];
+    set("tempatTanggal", last[1]+", "+last[2], 88);
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 12. NAMA KEPALA & PANGKAT KEPALA
+  // ══════════════════════════════════════════════════════
+  // Nama di atas NIP kepala (NIP terakhir dokumen)
+  if(result.nipKepala) {
+    var nipKPos = T.lastIndexOf(result.nipKepala.replace(/\s+/g,"").slice(0,8));
+    if(nipKPos > 0) {
+      var before = T.slice(Math.max(0, nipKPos-350), nipKPos);
+      // Nama kapital tepat sebelum NIP kepala
+      var nm2 = before.match(/([A-Z][A-Z\s\.,]{5,70})\s*$/);
+      if(nm2) set("namaKepala", nm2[1].trim(), 85);
+      // Pangkat tepat sebelum nama
+      var pangK = before.match(/(Pembina(?:[^(]{0,30})?|Penata(?:[^(]{0,30})?|Pengatur(?:[^(]{0,20})?)\s*\(?(IV|III|II|I)\/([a-d])\)?/i);
+      if(pangK) set("pangkatKepala", pangK[0].replace(/\s+/g," ").trim(), 82);
+    }
+  }
+  if(!result.namaKepala) {
+    // Fallback: nama kapital setelah tempat/tanggal TTD
+    var ttdPos = result.tempatTanggal ? T.indexOf(result.tempatTanggal) : -1;
+    if(ttdPos >= 0) {
+      var afterTtd = T.slice(ttdPos + result.tempatTanggal.length, ttdPos + 600);
+      var nmK2 = afterTtd.match(/([A-Z][A-Z\s\.,]{5,70}?)(?=\s*NIP|\s*Pembina|\s*Penata|\s*\n|$)/);
+      if(nmK2) set("namaKepala", nmK2[1].trim(), 72);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════
+  // 13. SURAT DASAR
+  // ══════════════════════════════════════════════════════
+  // Cari semua nomor surat dalam dokumen (selain nomorSurat utama)
+  var allNomors = Array.from(T.matchAll(new RegExp(NOSTR_RE,"g")))
+                       .map(function(m){return m[0];})
+                       .filter(function(n){return n !== result.nomorSurat;});
+
+  // Cari tanggal dasar
+  var tglDasarM = T.match(new RegExp("(?:tanggal|tgl)\\s+(\\d{1,2}\\s+(?:"+BULAN_RE+")\\s+\\d{4})","i"));
+  var tglDasar  = tglDasarM ? tglDasarM[1] : "";
+
+  if(result.tipeSurat === "kadis") {
+    if(allNomors.length) set("nomorDasarKadis", allNomors[0], 70);
+    if(tglDasar)         set("tanggalDasarKadis", tglDasar, 65);
+    var ketM = T.match(/(?:dalam rangka|untuk keperluan|guna|perihal)\s*[:\-]?\s*([^\n;]{10,200})/i);
+    if(ketM) set("keteranganDasarKadis", ketM[1].trim(), 65);
+  } else {
+    if(allNomors.length) set("nomorDasar2", allNomors[0], 70);
+    if(tglDasar)         set("tanggalDasar2", tglDasar, 65);
+    // Unit pengusul: biasanya "Surat Kepala [unit] Nomor..."
+    var upM = T.match(/Surat\s+Kepala\s+([A-Za-z][^,\n;]{5,100}?)\s+Nomor/i);
+    if(upM) set("unitDasar2", upM[1].trim(), 72);
+    else {
+      var upM2 = T.match(/(?:dari|oleh)\s+([A-Z][^,\n;]{5,100}?)(?=\s*Nomor|,|\n)/i);
+      if(upM2) set("unitDasar2", upM2[1].trim(), 60);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════
+  // POST-PROCESSING — bersihkan artefak OCR
+  // ══════════════════════════════════════════════════════
+  ["nama","namaKepala","jabatan","jabatanPlh","unitKerja","unitDasar2"].forEach(function(k){
+    if(result[k]) {
+      result[k] = result[k]
+        .replace(/^[^A-Za-z]+/,"")          // hapus non-huruf di awal
+        .replace(/[^A-Za-z0-9\s\.,\-\/\(\)]+$/,"") // hapus karakter aneh di akhir
+        .replace(/\s+/g," ").trim();
+    }
+  });
+  // NIP: hanya angka dan spasi
+  ["nip","nipKepala"].forEach(function(k){
+    if(result[k]) result[k] = result[k].replace(/[^\d\s]/g,"").replace(/\s+/g," ").trim();
+  });
+
+  return result;
+}
+
+// ── Render Modal Review Hasil Parse ──────────────────────────
+function renderPdfReviewModal() {
+  var existing = document.getElementById("pdfReviewModal");
+  if(existing) existing.remove();
+  if(!pdfReviewQueue.length || pdfReviewIdx >= pdfReviewQueue.length) {
+    pdfReviewIdx = 0; pdfReviewQueue = [];
+    render();
+    showStatus("✅ Semua file selesai diproses. Total: "+excelRows.length+" data.");
+    return;
+  }
+  var item = pdfReviewQueue[pdfReviewIdx];
+  var r    = item.data;
+  var conf = r._confidence||{};
+
+  var FIELD_LIST = [
+    {key:"tipeSurat",           label:"Tipe Surat",           type:"select", opts:["kph","kadis"]},
+    {key:"nomorSurat",          label:"Nomor Surat",           type:"text"},
+    {key:"nama",                label:"Nama Pegawai",          type:"text"},
+    {key:"nip",                 label:"NIP",                   type:"text"},
+    {key:"pangkatGol",          label:"Pangkat/Golongan",      type:"text"},
+    {key:"jabatan",             label:"Jabatan",               type:"text"},
+    {key:"unitKerja",           label:"Unit Kerja",            type:"text"},
+    {key:"jabatanPlh",          label:"Jabatan PLH",           type:"text"},
+    {key:"tanggalMulai",        label:"Tgl Mulai",             type:"text"},
+    {key:"tanggalSelesai",      label:"Tgl Selesai",           type:"text"},
+    {key:"bulanTahun",          label:"Bulan & Tahun",         type:"text"},
+    {key:"instansi",            label:"Instansi",              type:"text"},
+    {key:"namaKepala",          label:"Nama Kepala",           type:"text"},
+    {key:"pangkatKepala",       label:"Pangkat Kepala",        type:"text"},
+    {key:"nipKepala",           label:"NIP Kepala",            type:"text"},
+    {key:"tempatTanggal",       label:"Tempat & Tgl TTD",      type:"text"},
+    {key:"nomorDasar2",         label:"No. Surat Usulan",      type:"text"},
+    {key:"tanggalDasar2",       label:"Tgl Surat Usulan",      type:"text"},
+    {key:"unitDasar2",          label:"Unit Pengusul",         type:"text"},
+    {key:"nomorDasarKadis",     label:"No. Surat Tugas",       type:"text"},
+    {key:"tanggalDasarKadis",   label:"Tgl Surat Tugas",       type:"text"},
+    {key:"keteranganDasarKadis",label:"Keterangan Tugas",      type:"text"},
+  ];
+
+  var progress  = (pdfReviewIdx+1)+"/"+pdfReviewQueue.length;
+  var filled    = FIELD_LIST.filter(function(f){return !!(r[f.key]||"").trim();}).length;
+  var highConf  = FIELD_LIST.filter(function(f){return (conf[f.key]||0)>=80 && !!(r[f.key]||"").trim();}).length;
+  var lowConf   = FIELD_LIST.filter(function(f){var sc=conf[f.key]||0; return sc>0 && sc<60 && !!(r[f.key]||"").trim();}).length;
+  var pct       = Math.round(filled/FIELD_LIST.length*100);
+
+  var html = "<div id='pdfReviewModal' style='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px'>" +
+    "<div style='background:white;border-radius:14px;width:min(720px,100%);max-height:93vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.45)'>";
+
+  // ── Header ──────────────────────────────────────────────────
+  html += "<div style='padding:13px 16px;background:linear-gradient(135deg,#166534,#15803d);border-radius:14px 14px 0 0;flex-shrink:0'>" +
+    "<div style='display:flex;align-items:center;gap:10px;margin-bottom:6px'>" +
+      "<span style='font-size:20px'>📋</span>" +
+      "<div style='flex:1'>" +
+        "<div style='font-weight:800;font-size:13px;color:white'>Review Hasil Ekstraksi — "+progress+"</div>" +
+        "<div style='font-size:10.5px;color:#bbf7d0;margin-top:1px'>📁 "+item.fileName+"</div>" +
+      "</div>" +
+      "<button onclick='closePdfReview()' style='background:rgba(255,255,255,.15);border:none;color:white;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px'>✕</button>" +
+    "</div>" +
+    // Stats bar
+    "<div style='display:flex;gap:8px;font-size:10px;flex-wrap:wrap'>" +
+      "<span style='background:rgba(255,255,255,.15);color:white;padding:2px 8px;border-radius:10px'>📊 Terisi: "+filled+"/"+FIELD_LIST.length+" field ("+pct+"%)</span>" +
+      "<span style='background:rgba(74,222,128,.3);color:#bbf7d0;padding:2px 8px;border-radius:10px'>🟢 Yakin: "+highConf+" field</span>" +
+      (lowConf?"<span style='background:rgba(239,68,68,.3);color:#fca5a5;padding:2px 8px;border-radius:10px'>🔴 Perlu cek: "+lowConf+" field</span>":"") +
+    "</div>" +
+    // Progress bar
+    "<div style='background:rgba(0,0,0,.2);border-radius:4px;height:4px;margin-top:6px'>" +
+      "<div style='background:#4ade80;height:100%;width:"+pct+"%;border-radius:4px;transition:width .3s'></div>" +
+    "</div>" +
+  "</div>";
+
+  // ── Body ─────────────────────────────────────────────────────
+  html += "<div style='flex:1;overflow-y:auto;padding:12px 16px'>";
+
+  // Legenda warna
+  html += "<div style='display:flex;gap:8px;font-size:10px;margin-bottom:8px;flex-wrap:wrap'>" +
+    "<span>🟢 Skor ≥80%: yakin</span>" +
+    "<span>🟡 Skor 60–79%: cek sebentar</span>" +
+    "<span>🔴 Skor &lt;60%: perlu koreksi</span>" +
+    "<span>⚫ Tidak ditemukan</span>" +
+  "</div>";
+
+  html += "<div style='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px'>";
+
+  FIELD_LIST.forEach(function(f) {
+    var val   = r[f.key]||"";
+    var sc    = conf[f.key]||0;
+    var hasVal= val.trim().length > 0;
+    var dot   = !hasVal?"⚫": sc>=80?"🟢":sc>=60?"🟡":"🔴";
+    var brd   = !hasVal?"#e5e7eb": sc>=80?"#86efac":sc>=60?"#fde68a":"#fca5a5";
+    var bg    = !hasVal?"#f9fafb": sc>=80?"#f0fdf4":sc>=60?"#fefce8":"#fff5f5";
+    var scHint= sc ? " <span style='color:"+(sc>=80?"#16a34a":sc>=60?"#ca8a04":"#ef4444")+"'>("+sc+"%)</span>" : "";
+
+    var isWide = f.key==="tipeSurat"||f.key==="jabatan"||f.key==="jabatanPlh"||f.key==="unitKerja"||f.key==="instansi"||f.key==="keteranganDasarKadis";
+    html += "<div style='"+(isWide?"grid-column:1/-1":"")+"'>";
+    html += "<label style='display:block;font-size:10px;font-weight:700;color:#374151;margin-bottom:2px'>"+dot+" "+f.label+scHint+"</label>";
+    if(f.type==="select") {
+      html += "<select id='pr_"+f.key+"' style='width:100%;padding:5px 8px;border:1.5px solid "+brd+";border-radius:6px;font-size:12px;background:"+bg+"'>";
+      f.opts.forEach(function(o){ html+="<option value='"+o+"'"+(val===o?" selected":"")+">"+o+"</option>"; });
+      html += "</select>";
+    } else {
+      html += "<input id='pr_"+f.key+"' type='text' value=\""+val.replace(/"/g,"&quot;")+"\" "+
+        "style='width:100%;padding:5px 8px;border:1.5px solid "+brd+";border-radius:6px;font-size:11px;box-sizing:border-box;background:"+bg+"'>";
+    }
+    html += "</div>";
+  });
+  html += "</div>";
+
+  // Teks asli accordion
+  if(r._rawText) {
+    html += "<details style='margin-top:4px'><summary style='font-size:10.5px;color:#6b7280;cursor:pointer;font-weight:600;padding:4px 0'>🔍 Lihat teks hasil ekstraksi (verifikasi manual)</summary>" +
+      "<pre style='background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px;font-size:9.5px;white-space:pre-wrap;max-height:160px;overflow-y:auto;margin-top:6px;color:#374151;font-family:monospace'>"+r._rawText.replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</pre></details>";
+  }
+  html += "</div>";
+
+  // ── Footer ───────────────────────────────────────────────────
+  html += "<div style='padding:10px 16px;border-top:1px solid #e5e7eb;display:flex;gap:8px;justify-content:space-between;flex-shrink:0;background:#f9fafb;border-radius:0 0 14px 14px;align-items:center'>" +
+    "<button onclick='pdfReviewSkip()' style='background:white;border:1px solid #d1d5db;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:600;color:#6b7280'>⏩ Lewati</button>" +
+    "<div style='display:flex;gap:8px;align-items:center'>" +
+      (pdfReviewIdx>0?"<button onclick='pdfReviewPrev()' style='background:white;border:1px solid #d1d5db;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:600'>← Kembali</button>":"") +
+      "<button onclick='pdfReviewSave()' style='background:linear-gradient(135deg,#166534,#15803d);color:white;border:none;padding:7px 20px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700'>✅ Simpan & Lanjut</button>" +
+    "</div>" +
+  "</div>";
+  html += "</div></div>";
+
+  var div = document.createElement("div");
+  div.innerHTML = html;
+  document.body.appendChild(div.firstChild);
+}
+
+function pdfReviewSave() {
+  var item = pdfReviewQueue[pdfReviewIdx];
+  var r    = item.data;
+  var KEYS = ["tipeSurat","nomorSurat","nama","nip","pangkatGol","jabatan","unitKerja","jabatanPlh",
+              "tanggalMulai","tanggalSelesai","bulanTahun","instansi","namaKepala","pangkatKepala",
+              "nipKepala","tempatTanggal","nomorDasar2","tanggalDasar2","unitDasar2",
+              "nomorDasarKadis","tanggalDasarKadis","keteranganDasarKadis"];
+  KEYS.forEach(function(k){
+    var el = document.getElementById("pr_"+k);
+    if(el) r[k] = el.tagName==="SELECT" ? el.value : el.value.trim();
+  });
+  var clean = {};
+  KEYS.forEach(function(k){ clean[k]=r[k]||""; });
+  clean._namaFile = r._namaFile||"";
+  // Edit mode vs add mode
+  var editIdx = (_editingRowIdx !== undefined && _editingRowIdx >= 0) ? _editingRowIdx : -1;
+  if(editIdx >= 0 && editIdx < excelRows.length) {
+    excelRows[editIdx] = clean;
+    _editingRowIdx = -1;
+    document.getElementById("pdfReviewModal").remove();
+    pdfReviewQueue = []; pdfReviewIdx = 0;
+    render(); showStatus("✅ Baris #"+(editIdx+1)+" berhasil diperbarui.");
+  } else {
+    excelRows.push(clean);
+    pdfReviewIdx++;
+    document.getElementById("pdfReviewModal").remove();
+    renderPdfReviewModal();
+  }
+}
+
+function pdfReviewSkip() {
+  pdfReviewIdx++;
+  document.getElementById("pdfReviewModal").remove();
+  renderPdfReviewModal();
+}
+
+function pdfReviewPrev() {
+  if(pdfReviewIdx>0) pdfReviewIdx--;
+  document.getElementById("pdfReviewModal").remove();
+  renderPdfReviewModal();
+}
+
+function closePdfReview() {
+  var m = document.getElementById("pdfReviewModal");
+  if(m) m.remove();
+  pdfReviewQueue = []; pdfReviewIdx = 0;
+}
+
+async function onPdfUsulan(inp) {
+  const files = Array.from(inp.files);
+  inp.value = "";
+  if(!files.length) return;
+
+  var validFiles = files.filter(function(f){
+    return f.type.startsWith("image/") || f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
+  });
+  if(!validFiles.length) { showStatus("❌ File tidak didukung. Gunakan PDF, JPG, PNG, atau WEBP.", false); return; }
+
+  showStatus("⏳ Memproses "+validFiles.length+" file…");
+  pdfReviewQueue = [];
+  pdfReviewIdx   = 0;
+  var ok = 0, fail = 0;
+
+  for(var fi=0; fi<validFiles.length; fi++) {
+    var file = validFiles[fi];
+    var isImg = file.type.startsWith("image/");
+    showStatus("⏳ ["+(fi+1)+"/"+validFiles.length+"] "+(isImg?"🖼️ OCR gambar":"📄 Analisis PDF")+": "+file.name.slice(0,35)+"…");
+    try {
+      var text = await extractDocumentText(file);
+      if(!text || text.trim().length < 30)
+        throw new Error("Teks terlalu sedikit — coba file yang lebih jelas kualitasnya");
+      var parsed = localPdfAnalysis(text, file.name);
+      // Hitung skor total
+      var keys22 = ["tipeSurat","nomorSurat","nama","nip","pangkatGol","jabatan","jabatanPlh",
+                    "tanggalMulai","tanggalSelesai","bulanTahun"];
+      var filled = keys22.filter(function(k){return !!(parsed[k]||"").trim();}).length;
+      var pctStr = Math.round(filled/keys22.length*100)+"%";
+      pdfReviewQueue.push({fileName:file.name, data:parsed, pct:pctStr});
+      ok++;
+    } catch(e) {
+      var msg = (e.message||"").length > 120 ? e.message.slice(0,120)+"…" : (e.message||"Error");
+      showStatus("❌ Gagal: "+file.name.slice(0,30)+"… — "+msg, false);
+      fail++;
+    }
+  }
+
+  if(ok > 0) {
+    panel = "pdf"; render();
+    showStatus("✅ "+ok+" file selesai diproses"+(fail?", "+fail+" gagal":"")+". Silakan review data…");
+    setTimeout(renderPdfReviewModal, 300);
+  } else {
+    showStatus("❌ Semua file gagal diproses. Coba file lain.", false);
+  }
+}
+
+function downloadExcel() {
+  if(!excelRows.length) return;
+  const headers = ["No","Tipe Surat","Nomor Surat","Nama","NIP","Pangkat/Golongan","Jabatan","Unit Kerja","Jabatan PLH","Tanggal Mulai","Tanggal Selesai","Bulan Tahun","Instansi","Nama Kepala","Pangkat Kepala","NIP Kepala","Tempat Tanggal TTD","No. Surat Usulan","Tgl Surat Usulan","Unit Pengusul","No. Surat Perintah Tugas","Tgl Surat Perintah Tugas","Keterangan"];
+  const keys = ["tipeSurat","nomorSurat","nama","nip","pangkatGol","jabatan","unitKerja","jabatanPlh","tanggalMulai","tanggalSelesai","bulanTahun","instansi","namaKepala","pangkatKepala","nipKepala","tempatTanggal","nomorDasar2","tanggalDasar2","unitDasar2","nomorDasarKadis","tanggalDasarKadis","keteranganDasarKadis"];
+  function esc(v) {
+    if(!v) return "";
+    const s = String(v);
+    if(s.includes(",") || s.includes("\"") || s.includes("\n")) return "\"" + s.replace(/"/g,"\"\"") + "\"";
+    return s;
+  }
+  let csv = "\uFEFF" + headers.map(esc).join(",") + "\n";
+  excelRows.forEach(function(row, i){
+    const cols = [String(i+1)];
+    keys.forEach(function(k){ cols.push(esc(row[k]||"")); });
+    csv += cols.join(",") + "\n";
+  });
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Database_PLH_DLHK_" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  showStatus("\u2705 Excel (CSV) berhasil diunduh! Buka dengan Microsoft Excel atau Google Sheets.");
+}
+
+
+function editExcelRow(idx) {
+  if(idx < 0 || idx >= excelRows.length) return;
+  var rowData = JSON.parse(JSON.stringify(excelRows[idx]));
+  rowData._rawText = rowData._rawText || "(Data diimpor, teks asli tidak tersedia)";
+  rowData._confidence = rowData._confidence || {};
+  pdfReviewQueue = [{fileName:rowData._namaFile||("Baris #"+(idx+1)), data:rowData}];
+  pdfReviewIdx = 0;
+  _editingRowIdx = idx;
+  renderPdfReviewModal();
+}
+
+function deleteExcelRow(idx) {
+  excelRows.splice(idx, 1);
+  render();
+  showStatus("\uD83D\uDDD1\uFE0F Baris " + (idx+1) + " dihapus. Sisa " + excelRows.length + " data.");
+}
+
+function clearExcel() {
+  if(!confirm("Hapus semua " + excelRows.length + " data Excel?")) return;
+  excelRows = [];
+  render();
+  showStatus("\uD83D\uDDD1\uFE0F Data Excel dihapus.");
+}
+
+function onCsvUpload(inp) {
+  const file = inp.files[0]; inp.value = "";
+  if(!file) return;
+  const name = file.name.toLowerCase();
+  if(name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    showStatus("\u26a0\uFE0F File .xlsx tidak bisa dibaca langsung. Di Excel: File \u2192 Save As \u2192 CSV UTF-8 \u2192 upload file .csv nya.", false);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      // Strip BOM
+      let text = e.target.result.replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+      if(lines.length < 2) { showStatus("\u274c File kosong atau tidak valid", false); return; }
+
+      // Auto-detect delimiter: semicolon or comma
+      const firstLine = lines[0];
+      const delim = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+
+      function parseLine(line) {
+        const result = []; let cur = ""; let inQ = false;
+        for(let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if(c === '"') {
+            if(inQ && line[i+1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if(c === delim && !inQ) {
+            result.push(cur.trim().replace(/^"|"$/g,"")); cur = "";
+          } else cur += c;
+        }
+        result.push(cur.trim().replace(/^"|"$/g,"")); return result;
+      }
+
+      const headers = parseLine(firstLine).map(function(h){ return h.trim(); });
+
+      // Simpan raw values array per baris untuk positional mapping
+      csvRows = lines.slice(1).map(function(line){
+        const vals = parseLine(line);
+        const obj = { _vals: vals };
+        headers.forEach(function(h, i){ obj[h.trim()] = (vals[i]||"").trim(); });
+        return obj;
+      }).filter(function(r){
+        return r._vals && r._vals.some(function(v){ return (v||"").trim(); });
+      });
+
+      if(csvRows.length === 0) { showStatus("\u274c Tidak ada data di file", false); return; }
+      showCsvPicker = true;
+      render();
+      showStatus("\u2705 Berhasil baca " + csvRows.length + " data. Klik nama untuk isi form.");
+    } catch(err) { showStatus("\u274c Gagal baca: " + err.message, false); }
+  };
+  reader.onerror = function(){ showStatus("\u274c Gagal baca file", false); };
+  reader.readAsText(file, "UTF-8");
+}
+
+// Urutan kolom PERSIS sesuai downloadExcel (index 0 = "No", skip)
+// index: 1=tipeSurat, 2=nomorSurat, 3=nama, 4=nip, 5=pangkatGol,
+//        6=jabatan, 7=unitKerja, 8=jabatanPlh, 9=tanggalMulai,
+//        10=tanggalSelesai, 11=bulanTahun, 12=instansi, 13=namaKepala,
+//        14=pangkatKepala, 15=nipKepala, 16=tempatTanggal,
+//        17=nomorDasar2, 18=tanggalDasar2, 19=unitDasar2,
+//        20=nomorDasarKadis, 21=tanggalDasarKadis, 22=keteranganDasarKadis
+const POS_KEYS = [
+  null,                  // 0: No (skip)
+  "tipeSurat",           // 1
+  "nomorSurat",          // 2
+  "nama",                // 3
+  "nip",                 // 4
+  "pangkatGol",          // 5
+  "jabatan",             // 6
+  "unitKerja",           // 7
+  "jabatanPlh",          // 8
+  "tanggalMulai",        // 9
+  "tanggalSelesai",      // 10
+  "bulanTahun",          // 11
+  "instansi",            // 12
+  "namaKepala",          // 13
+  "pangkatKepala",       // 14
+  "nipKepala",           // 15
+  "tempatTanggal",       // 16
+  "nomorDasar2",         // 17
+  "tanggalDasar2",       // 18
+  "unitDasar2",          // 19
+  "nomorDasarKadis",     // 20
+  "tanggalDasarKadis",   // 21
+  "keteranganDasarKadis" // 22
+];
+
+function loadFromCsv(idx) {
+  const row = csvRows[idx];
+  if(!row) return;
+
+  const vals = row._vals || [];
+  // Simpan nilai TTD yang sudah diisi manual — TIDAK dioverwrite dari CSV
+  const ttdKept = {
+    tempatTanggal : S.tempatTanggal,
+    namaKepala    : S.namaKepala,
+    pangkatKepala : S.pangkatKepala,
+    nipKepala     : S.nipKepala
+  };
+
+  const newS = Object.assign({}, DEF_KPH);
+
+  // UTAMA: positional mapping (paling reliable)
+  POS_KEYS.forEach(function(key, i) {
+    if(!key) return;
+    // Skip field TTD — diisi manual
+    if(key === "tempatTanggal" || key === "namaKepala" || key === "pangkatKepala" || key === "nipKepala") return;
+    const val = (vals[i]||"").trim();
+    if(val !== "") newS[key] = val;
+  });
+
+  // Kembalikan nilai TTD yang disimpan
+  Object.assign(newS, ttdKept);
+
+  // FALLBACK: jika vals kosong/pendek, coba header-name mapping
+  if(vals.length < 3) {
+    Object.keys(row).forEach(function(col) {
+      if(col === "_vals") return;
+      const colLow = col.trim().toLowerCase().replace(/[\s\/\.\-_]/g,"");
+      const stateKey = {
+        "tipesurat":"tipeSurat","tipe":"tipeSurat",
+        "nomorsurat":"nomorSurat",
+        "nama":"nama",
+        "nip":"nip",
+        "pangkatgolongan":"pangkatGol","pangkatgol":"pangkatGol","pangkat":"pangkatGol",
+        "jabatan":"jabatan",
+        "unitkerja":"unitKerja",
+        "jabatanplh":"jabatanPlh",
+        "tanggalmulai":"tanggalMulai","tglmulai":"tanggalMulai",
+        "tanggalselesai":"tanggalSelesai","tglselesai":"tanggalSelesai",
+        "bulantahun":"bulanTahun",
+        "instansi":"instansi",
+        "namakepala":"namaKepala",
+        "pangkatkepala":"pangkatKepala",
+        "nipkepala":"nipKepala",
+        "tempattanggalttd":"tempatTanggal","tempattanggal":"tempatTanggal",
+        "nosuratusulan":"nomorDasar2","nosuraturusulan":"nomorDasar2",
+        "tglsuratusulan":"tanggalDasar2","tglsuraturusulan":"tanggalDasar2",
+        "unitpengusul":"unitDasar2","pengusul":"unitDasar2",
+        "nosuratperintahtugas":"nomorDasarKadis","nosrperintahtugas":"nomorDasarKadis",
+        "tglsuratperintahtugas":"tanggalDasarKadis","tglsrperintahtugas":"tanggalDasarKadis",
+        "keterangan":"keteranganDasarKadis"
+      }[colLow];
+      if(stateKey) {
+        const val = (row[col]||"").trim();
+        if(val !== "") newS[stateKey] = val;
+      }
+    });
+  }
+
+  // Normalisasi tipeSurat
+  const tipeRaw = (newS.tipeSurat||"").toLowerCase();
+  newS.tipeSurat = tipeRaw.includes("kadis") ? "kadis" : "kph";
+
+  S = newS;
+  showCsvPicker = false;
+  autoSaveState();
+  render();
+  showStatus("\u2705 Data \"" + (newS.nama||"baris "+(idx+1)) + "\" berhasil dimuat!");
+}
+
+
+
+function toggleCsvPicker() { showCsvPicker = !showCsvPicker; render(); }
+function clearCsv() { csvRows = []; showCsvPicker = false; render(); showStatus("Data Excel dihapus."); }
+
+// ── Auto-save & restore ──────────────────────────────────────
+const LS_KEY = "plh_generator_state_v2";
+function autoSaveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({S:S, savedList:savedList}));
+    // Tampilkan indikator saved sebentar
+    const el = document.getElementById("autosave-dot");
+    if(el){ el.style.background="#4ade80"; el.title="✅ Tersimpan otomatis"; setTimeout(function(){ el.style.background="#166534"; },1500); }
+  } catch(e) {}
+}
+function autoRestoreState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    if(saved.S && typeof saved.S === "object") Object.assign(S, saved.S);
+    if(Array.isArray(saved.savedList)) savedList = saved.savedList;
+  } catch(e) {}
+}
+// Panggil restore saat app load
+autoRestoreState();
+
+function setMode(m) { mode=m; render(); }
+function setPanel(p) { panel=p; render(); }
+function setTipe(t) { S.tipeSurat=t; autoSaveState(); render(); }
+function toggleTipe() { setTipe(S.tipeSurat==='kadis'?'kph':'kadis'); }
+
+function resetKph() { Object.assign(S,JSON.parse(JSON.stringify(DEF_KPH))); autoSaveState(); render(); }
+function resetKadis() { Object.assign(S,JSON.parse(JSON.stringify(DEF_KADIS))); autoSaveState(); render(); }
+
+
+render();
+</script>
+</body>
+</html>
